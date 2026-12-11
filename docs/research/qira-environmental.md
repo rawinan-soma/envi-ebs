@@ -1,6 +1,6 @@
 # Research: QIRA for environmental and pollution events
 
-Researched 2026-12-10 for issue #4. I used primary sources only and read every PDF in full, either as extracted text or as a rendered page. "PDF p." is the page index in the PDF file. "printed p." is the number printed on the page, where the two differ. Quotes are verbatim. Text marked **Proposal** is my own recommendation and comes from no source.
+Researched 2026-12-10 for issue #4. I used primary sources only and read every PDF in full, either as extracted text or as a rendered page. "PDF p." is the page index in the PDF file. "printed p." is the number printed on the page, where the two differ. Quotes are verbatim. Text marked **Proposal (AI, not expert-reviewed)** is the AI researcher's own recommendation (Claude), comes from no source, and has not been reviewed by a domain expert. ในภาษาไทย: ข้อเสนอจาก AI ยังไม่ผ่านการตรวจโดยผู้เชี่ยวชาญ
 
 ## Sources
 
@@ -189,7 +189,7 @@ D has **no** item for non-infectious chemicals in food, pollution after a natura
   - **Case 16, radiopharmaceutical facility I-131 release** (pp.49–50): notifiable on unusual + international spread + trade criteria even though public health impact was "No". G adds that "An accidental release of radioactive iodine is always unusual and unexpected." It also says health authorities must link with the national radiation competent authority.
 - W, WHO's "10 chemicals of public health concern": air pollution, arsenic, asbestos, benzene, cadmium, dioxins and dioxin-like substances, inadequate or excess fluoride, highly hazardous pesticides, lead, and mercury.
 
-### 2.2 Proposal (mine, not from any source)
+### 2.2 Proposal (AI, not expert-reviewed; not from any source)
 
 A hazard goes on the Q1 list only if, by itself, it should normally put the event at **High or Very high**. This is the test Q §4.1 implies. Everything else goes through the full algorithm. The ceiling table in 1.1 matters here. With Q1 = No, an event whose exposure has already stopped (Q2 = No) can reach at most **Low**, whatever the death toll. A one-off explosion or gas release is exactly that kind of event, so the list is the main way to rate such events High.
 
