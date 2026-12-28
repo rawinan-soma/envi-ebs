@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<!-- PROTOTYPE - ทิ้งได้ ห้ามใช้เป็นโค้ดจริง
+คำถาม (issue #18): ฟอร์มรายงาน คิวคัดกรอง และหน้าเหตุการณ์ควรหน้าตาและทำงานอย่างไร
+สามแบบ สลับด้วย ?variant=A|B|C หรือ #A #B #C มีข้อมูลตัวอย่างสมมติ เก็บใน localStorage กดล้างข้อมูลได้ -->
+<html lang="th"><head><meta charset="utf-8"><title>ต้นแบบ Envi-EBS แบบ B สีตามความเร่งด่วน</title>
+<meta name="claude:search" content="ต้นแบบหน้าจอที่กดได้ของระบบเฝ้าระวังเหตุการณ์โรคจากสิ่งแวดล้อมและมลพิษ มีสามแบบให้สลับเทียบกัน คือ ตารางคิว กล่องงาน และบอร์ด ลองส่งรายงาน คัดกรอง เปิดเหตุการณ์ ประเมินความเสี่ยง และรวมค่าซ้ำได้ มีข้อมูลตัวอย่างที่เป็นเรื่องสมมติ และเก็บข้อมูลในเบราว์เซอร์ของผู้ลองเท่านั้น">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--soft:light-dark(#eef6fb,#13253a);--ink:light-dark(#10223a,#e8f1f8);--dim:light-dark(#51647a,#a3b7ca);--line:light-dark(#cddbe6,#2b4058);--sky:light-dark(#0b6fa8,#5fbdf0);--on:light-dark(#fff,#0b1726);--org:light-dark(#b84a00,#ff9a52);--orgbg:light-dark(#ffe9d9,#472611)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+a{color:var(--sky)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,"Noto Sans Thai",sans-serif;overflow-x:clip;padding-bottom:110px}
+header{background:var(--sky);color:var(--on);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:10px 20px}
+header b{font-size:20px}header label{margin-left:auto;display:flex;gap:8px;align-items:center;font-size:14px}
+header label select{width:auto;color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:20px}
+h1{font-size:30px;line-height:1.2;margin:0 0 4px}h2{font-size:20px;line-height:1.3;margin:0 0 8px}h3{font-size:16px;margin:16px 0 6px}p{margin:0 0 10px;max-width:70ch}
+.dim{color:var(--dim);font-size:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+input:not([type=checkbox]):not([type=radio]),select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--dim);border-radius:6px;background:var(--bg)}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--sky);flex:none}
+textarea{min-height:92px;resize:vertical}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--sky);border-radius:6px;background:var(--bg);color:var(--sky);font-weight:600;cursor:pointer}
+button.p{background:var(--sky);color:var(--on)}button.link{border:0;padding:4px;background:none;text-align:left}
+:focus-visible{outline:3px solid var(--org);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.f{display:block;margin-bottom:14px}.f>span{display:block;font-weight:600;font-size:15px;margin-bottom:4px}.f>span i{font-style:normal;color:var(--org)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:0 18px}
+.tag{display:inline-block;padding:1px 9px;border-radius:5px;font-size:14px;font-weight:600;background:var(--soft);white-space:nowrap}
+.tag.hot{background:var(--org);color:var(--bg)}.tag.new{background:var(--orgbg);color:var(--org)}
+.box{border:1px solid var(--line);border-radius:8px;padding:16px;margin-bottom:16px}
+.soft{background:var(--soft);border-radius:8px;padding:16px;margin-bottom:16px}
+.ch{display:flex;flex-wrap:wrap;gap:8px}.ch label{display:flex;gap:7px;align-items:center;min-height:44px;padding:6px 12px;border:1px solid var(--dim);border-radius:6px;cursor:pointer}.ch label:has(:checked){background:var(--sky);color:var(--on);border-color:var(--sky)}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-size:14px;color:var(--dim)}th,td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}tr[data-a]{cursor:pointer}tr[data-a]:hover{background:var(--soft)}
+dl{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:6px 12px;margin:0}dt{color:var(--dim);font-size:14px}dd{margin:0}
+.log{list-style:none;margin:0;padding:0}.log li{border-top:1px solid var(--line);padding:10px 0}
+nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:18px}nav button{border:0;border-radius:6px 6px 0 0;color:var(--dim)}nav button.on{background:var(--soft);color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:24px}
+/* combobox */
+.cb{position:relative}.cb .dd{border:1px solid var(--dim);border-radius:6px;margin-top:4px;background:var(--bg);max-height:300px;overflow:auto}.cb .dd button{display:block;width:100%;text-align:left;border:0;border-radius:0;color:var(--ink);font-weight:500}.cb .dd button:hover{background:var(--soft)}.cb .dd .add{border-top:1px solid var(--line);color:var(--sky);font-weight:600}.cb .dd small{display:block;padding:8px 14px 2px;color:var(--dim);font-size:13px}
+.f>span.pick,.pick{display:inline-flex;font-weight:500;align-items:center;gap:4px;background:var(--soft);border-radius:6px;padding:0 4px 0 12px;margin:0 6px 6px 0}.pick button{border:0;background:none;padding:4px 10px}
+/* B */
+.inbox{display:grid;grid-template-columns:350px minmax(0,1fr);max-width:none;padding:0;min-height:78vh}
+.list{border-right:1px solid var(--line);background:var(--soft)}.list h2{font-size:15px;margin:0;padding:14px 16px 6px}
+.item{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;color:var(--ink);font-weight:400;background:var(--bg);padding:11px 16px}.item.on{background:var(--sky);color:var(--on)}.item.on .dim{color:inherit}.item b{display:block}.item .row{justify-content:space-between;gap:4px}
+.pane{padding:24px;max-width:860px}.back{display:none}
+/* สีตามความเร่งด่วน ร้อนไปเย็น ใช้ในแบบ B */
+.u1{--c:#b71c1c;--on2:#fff}.u2{--c:#d84315;--on2:#fff}.u3{--c:#fb8c00;--on2:#1a1200}.u4{--c:#fdd835;--on2:#1a1200}.u5{--c:#9ccc65;--on2:#10200a}.u6{--c:#1976d2;--on2:#fff}.u7{--c:#607080;--on2:#fff}
+.list h2[class]{background:var(--c);color:var(--on2);padding:8px 16px}.list .item[class*=" u"]{background:color-mix(in srgb,var(--c) 13%,var(--bg))}.list .item.on{background:var(--ink);color:var(--bg)}
+.pane .tag[class*=" u"]{background:var(--c);color:var(--on2)}
+/* C */
+.board{display:grid;grid-template-columns:repeat(5,minmax(218px,1fr));gap:12px;overflow-x:auto;padding-bottom:12px;align-items:start}
+.col{background:var(--soft);border-radius:8px;padding:10px;min-height:340px}.col h2{font-size:16px}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);color:var(--ink);font-weight:400;margin-bottom:8px;padding:10px 12px}.card b{display:block;line-height:1.35}.card.hot{border:2px solid var(--org)}
+.draw{position:fixed;inset:0 0 0 auto;width:min(620px,100%);background:var(--bg);overflow:auto;padding:22px 22px 120px;box-shadow:-12px 0 50px #0006;z-index:5}.shade{position:fixed;inset:0;background:#0007;z-index:4}
+.steps{display:flex;gap:6px;margin:12px 0}.steps span{flex:1;border-top:5px solid var(--line);padding-top:4px;font-size:13px;color:var(--dim)}.steps .on{border-color:var(--sky);color:var(--ink);font-weight:600}
+#sw{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111;color:#fff;border-radius:40px;display:flex;align-items:center;gap:4px;padding:5px;z-index:20;box-shadow:0 5px 22px #0008;max-width:calc(100vw - 16px)}#sw button{background:#333;color:#fff;border:0;border-radius:40px}#sw span{padding:0 10px;font-size:15px;text-align:center;line-height:1.25}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:11px 18px;border-radius:8px;z-index:30;width:max-content;max-width:90vw}#toast:empty{display:none}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.inbox{grid-template-columns:minmax(0,1fr)}.inbox.open .list,.inbox:not(.open) .pane{display:none}.back{display:inline-block}}
+@media(max-width:640px){.stack thead{display:none}.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.stack td{display:block;border:0;padding:2px 8px}}
+</style></head><body>
+<header><b>Envi-EBS</b><span>ต้นแบบ ข้อมูลตัวอย่างเป็นเรื่องสมมติ</span><label for="role">ดูในบทบาท <select id="role"><option value="as">ผู้ประเมิน 1</option><option value="a2">ผู้ประเมิน 2</option><option value="re">ผู้รายงาน</option><option value="ad">ผู้ดูแลระบบ</option></select></label><button type="button" data-a="seed">ใส่ข้อมูลตัวอย่าง</button><button type="button" data-a="wipe">ล้างข้อมูล</button></header>
+<div id="app"></div><div id="toast" role="status"></div>
+<div id="sw"><button data-a="var:-1" aria-label="แบบก่อนหน้า">←</button><span id="swl"></span><button data-a="var:1" aria-label="แบบถัดไป">→</button></div>
+<script>{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const DAY=864e5,RE='ผู้รายงาน';let ME='ผู้ประเมิน 1';
+const SRC=['เจ้าหน้าที่สาธารณสุข','หน่วยงานรัฐอื่น','สถานประกอบการ','ประชาชนหรือผู้นำชุมชน','สื่อมวลชน','social media','สายด่วนและระบบร้องเรียน','IHR หรือต่างประเทศ','อื่นๆ'];
+const PROV='กรุงเทพมหานคร กระบี่ กาญจนบุรี กาฬสินธุ์ กำแพงเพชร ขอนแก่น จันทบุรี ฉะเชิงเทรา ชลบุรี ชัยนาท ชัยภูมิ ชุมพร เชียงราย เชียงใหม่ ตรัง ตราด ตาก นครนายก นครปฐม นครพนม นครราชสีมา นครศรีธรรมราช นครสวรรค์ นนทบุรี นราธิวาส น่าน บึงกาฬ บุรีรัมย์ ปทุมธานี ประจวบคีรีขันธ์ ปราจีนบุรี ปัตตานี พระนครศรีอยุธยา พะเยา พังงา พัทลุง พิจิตร พิษณุโลก เพชรบุรี เพชรบูรณ์ แพร่ ภูเก็ต มหาสารคาม มุกดาหาร แม่ฮ่องสอน ยโสธร ยะลา ร้อยเอ็ด ระนอง ระยอง ราชบุรี ลพบุรี ลำปาง ลำพูน เลย ศรีสะเกษ สกลนคร สงขลา สตูล สมุทรปราการ สมุทรสงคราม สมุทรสาคร สระแก้ว สระบุรี สิงห์บุรี สุโขทัย สุพรรณบุรี สุราษฎร์ธานี สุรินทร์ หนองคาย หนองบัวลำภู อ่างทอง อำนาจเจริญ อุดรธานี อุตรดิตถ์ อุทัยธานี อุบลราชธานี'.split(' ');
+const LV=['ต่ำมาก','ต่ำ','ปานกลาง','สูง','สูงมาก'],MED=['อากาศ','น้ำ','ดิน','อาหาร'];
+const ACT={monitor:'ติดตาม',referred:'ส่งต่อทีมสอบสวนโรค',closed:'สิ้นสุดการติดตาม'};
+const OUT=['ยืนยันว่าเป็นโรคจากสิ่งแวดล้อม','ไม่ใช่โรคจากสิ่งแวดล้อม','สรุปไม่ได้','ไม่ได้ลงสอบสวน'];
+const RS={new:'รอคัดกรอง',verify:'รอตรวจสอบ',irrelevant:'ปิด: ไม่เกี่ยวข้อง',unconfirmed:'ปิด: ไม่ยืนยัน',confirmed:'ปิด: ยืนยันแล้ว'};
+const ES={assess:'อยู่ระหว่างประเมินความเสี่ยง',monitor:'กำลังติดตาม',referred:'ส่งต่อทีมสอบสวนโรคแล้ว',closed:'สิ้นสุดการติดตาม'};
+const HOT=['รังสีรั่วหรือสูญหาย','ระเบิด ไฟไหม้ หรือสารเคมีรั่วจากสถานประกอบการ','สารเคมีหรือน้ำมันลงแหล่งน้ำ','ก๊าซพิษในชุมชนที่มีผู้ได้รับผลหลายคน','เหตุที่เข้าเกณฑ์ IHR Annex 2'];
+/* เก็บในเบราว์เซอร์ของผู้ลองเท่านั้น */
+const KEY='envi-ebs-proto-b-color',DB=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}})()||{L:{type:[],agent:[]},R:[],E:[]},{L,R,E}=DB;
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
+const V={A:'ตารางคิวและหน้าเต็ม',B:'กล่องงานเดียว',C:'บอร์ดตามสถานะ'};
+const qp=new URLSearchParams(location.search).get('variant'),h0=location.hash.slice(1);
+const S={v:V[qp]?qp:V[h0]?h0:'B',role:'as',tab:'new',sel:null,mode:null,act:null,step:1,ask:null};let D={};
+/* ---------- ข้อมูลตัวอย่าง (เรื่องสมมติ) ต่อท้ายของเดิม ไม่เขียนทับ ---------- */
+const seed=()=>{const ago=d=>Date.now()-d*DAY,A='ผู้ประเมิน 1',B='ผู้ประเมิน 2',id=(p,n)=>p+String(n).padStart(3,'0'),e0=E.length;
+for(const[k,v]of[['type',['โลหะหนัก','มลพิษอากาศ','สารเคมีรั่วไหล','มลพิษทางอากาศ']],['agent',['ตะกั่ว','สารตะกั่ว','PM2.5','แอมโมเนีย','แคดเมียม','สารหนู']]])v.forEach(x=>L[k].includes(x)||L[k].push(x));
+const as=(d,by,l,a,t)=>({at:ago(d),by,k:`ประเมินความเสี่ยง: ${l} → ${a}`,t}),nt=(d,by,t)=>({at:ago(d),by,k:'บันทึกการติดตาม',t});
+[{name:'กลิ่นสารเคมีจากโรงงานรีไซเคิล สมุทรสาคร',sum:'ชาวบ้าน 9 คนเวียนศีรษะหลังโรงงานรีไซเคิลเดินเครื่อง อาการหายเองทุกคน',type:'มลพิษทางอากาศ',agent:[],media:['อากาศ'],provs:['สมุทรสาคร'],sick:9,dead:0,st:'closed',opener:B,lvl:'ต่ำ',at:ago(70),result:'โรงงานแก้ระบบดูดควันแล้ว ไม่มีผู้ป่วยใหม่',log:[as(69,B,'ต่ำ','ติดตาม','อาการไม่รุนแรงและหายเอง'),{at:ago(48),by:B,k:'สิ้นสุดการติดตาม',t:'โรงงานแก้ระบบดูดควันแล้ว ไม่มีผู้ป่วยใหม่'}]},
+{name:'สารหนูในแม่น้ำ เชียงราย',sum:'พบสารหนูเกินมาตรฐานในแม่น้ำหลายจุด ประชาชนใช้น้ำทำเกษตร',type:'โลหะหนัก',agent:['สารหนู'],media:['น้ำ'],provs:['เชียงราย','เชียงใหม่'],st:'referred',opener:B,lvl:'สูง',at:ago(58),log:[as(57,B,'สูง','ส่งต่อทีมสอบสวนโรค','พื้นที่กว้าง ใช้น้ำหลายอำเภอ'),nt(20,A,'ทีมลงพื้นที่แล้ว รอผลปัสสาวะ')]},
+{name:'ตะกั่วในเด็กเล็ก กาญจนบุรี',sum:'เด็กในศูนย์เด็กเล็กมีตะกั่วในเลือดเกินค่าอ้างอิง สงสัยน้ำจากลำห้วย',type:'โลหะหนัก',agent:['ตะกั่ว'],media:['น้ำ','อาหาร'],provs:['กาญจนบุรี'],sick:5,dead:0,st:'monitor',opener:A,lvl:'ปานกลาง',newInfo:1,at:ago(38),log:[as(37,A,'ปานกลาง','ติดตาม','จำนวนยังน้อย รอผลตรวจน้ำ'),nt(15,B,'เก็บตัวอย่างน้ำแล้ว 6 จุด')]},
+{name:'ฝุ่นจากโรงโม่หิน สระบุรี',sum:'เด็กในหมู่บ้านใกล้โรงโม่หินไอเรื้อรัง 6 คน',type:'มลพิษอากาศ',agent:[],media:['อากาศ'],provs:['สระบุรี'],sick:6,st:'monitor',opener:B,lvl:'ต่ำ',at:ago(25),log:[as(24,B,'ต่ำ','ติดตาม','อาการไม่รุนแรง'),nt(4,B,'โรงงานเริ่มฉีดน้ำลดฝุ่น')]},
+{name:'ควันโรงหลอมโลหะ ปราจีนบุรี',sum:'ชาวบ้านรอบโรงหลอม 14 คนไอหลังโรงงานปล่อยควัน',type:'มลพิษอากาศ',agent:['แคดเมียม','สารตะกั่ว'],media:['อากาศ'],provs:['ปราจีนบุรี'],sick:14,st:'assess',opener:B,at:ago(5),log:[]},
+{name:'น้ำบ่อปนเปื้อนตัวทำละลาย ชลบุรี',sum:'น้ำบ่อตื้น 4 หลังคาเรือนมีกลิ่นตัวทำละลาย ยังไม่มีผู้ป่วย',type:'สารเคมีรั่วไหล',agent:[],media:['น้ำ'],provs:['ชลบุรี'],sick:0,st:'assess',opener:A,at:ago(3),log:[]}].forEach(e=>E.push({...e,id:id('E-',E.length+1)}));
+[[72,'สมุทรสาคร','ได้กลิ่นเหม็นจากโรงงานรีไซเคิล เวียนศีรษะ',3,9,'confirmed',0],[60,'เชียงราย','พบสารหนูในแม่น้ำ',1,,'confirmed',1],[40,'กาญจนบุรี','ผลเลือดเด็กในศูนย์เด็กเล็กมีตะกั่วเกินค่าอ้างอิง 5 คน',0,5,'confirmed',2],[27,'สระบุรี','ร้องเรียนฝุ่นจากโรงโม่หิน เด็กไอเรื้อรัง',6,6,'confirmed',3],
+[14,'นนทบุรี','โพสต์อ้างว่าน้ำประปามีสารพิษ',5,,'unconfirmed'],[12,'ตาก','พบปลาตายในลำห้วยใต้เหมือง ชาวบ้านมีผื่นคัน',3,8,'verify'],[10,'ขอนแก่น','ข่าวคนงานพลัดตกนั่งร้านในไซต์ก่อสร้าง',4,1,'irrelevant'],[9,'ลำปาง','ผู้ป่วยหอบหืดมาห้องฉุกเฉินเพิ่มขึ้นช่วงหมอกควัน',0,,'new'],
+[6,'ปราจีนบุรี','โรงหลอมเศษโลหะปล่อยควันเหลือง ชาวบ้านไอ',3,14,'confirmed',4],[5,'ชลบุรี','น้ำบ่อมีกลิ่นตัวทำละลาย',1,0,'confirmed',5],[4,'ระยอง','ชาวประมงพบคราบน้ำมันใกล้หาด',4,,'new'],[2,'กาญจนบุรี','ตรวจเลือดเด็กซ้ำ พบตะกั่วสูงเพิ่มอีก 3 คน',0,3,'confirmed',2],[1,'สงขลา','ข่าวรถชนกันหลายคันบนทางหลวง',4,2,'new'],
+[.6,'สมุทรปราการ','ถังแอมโมเนียในโรงน้ำแข็งรั่ว คนงานและชาวบ้านไป รพ. 12 คน',0,12,'verify',,1],[.2,'ระยอง','ชาวบ้านใกล้นิคมได้กลิ่นฉุน แสบตา ราว 30 คน มีรถดับเพลิงเข้าโรงงาน',5,30,'new',,1]
+].forEach(([d,prov,text,src,sick,st,ev,urgent])=>R.push({id:id('R-',R.length+1),at:ago(d),prov,text,src:SRC[src],sick,st,ev:ev==null?undefined:E[e0+ev].id,urgent:urgent||0,by:RE}));DB.seeded=1};
+/* ลิงก์สมมติบน example.com เติมให้ตัวอย่างที่บันทึกไว้ก่อนหน้าด้วย */
+const LINKS={'โพสต์อ้างว่าน้ำประปามีสารพิษ':'https://example.com/social/post-tap-water','ข่าวคนงานพลัดตกนั่งร้านในไซต์ก่อสร้าง':'https://example.com/news/khonkaen-scaffold','ชาวประมงพบคราบน้ำมันใกล้หาด':'https://example.com/news/rayong-oil-slick\nhttps://example.com/news/rayong-beach-update','ข่าวรถชนกันหลายคันบนทางหลวง':'https://example.com/news/songkhla-highway','ชาวบ้านใกล้นิคมได้กลิ่นฉุน แสบตา ราว 30 คน มีรถดับเพลิงเข้าโรงงาน':'https://example.com/social/rayong-smell\nhttps://example.com/news/rayong-factory','พบสารหนูในแม่น้ำ':'https://example.com/news/chiangrai-arsenic','โรงหลอมเศษโลหะปล่อยควันเหลือง ชาวบ้านไอ':'https://example.com/news/prachinburi-smelter'};
+const addLinks=()=>{if(DB.seeded===1)R.forEach(r=>{if(!r.link&&LINKS[r.text])r.link=LINKS[r.text]})};
+if(!DB.seeded&&!R.length&&!E.length)seed();addLinks();
+/* ---------- กติกา ---------- */
+const rep=id=>R.find(r=>r.id===id),evt=id=>E.find(e=>e.id===id);
+const last=e=>Math.max(e.at,...e.log.map(l=>l.at));
+const days=t=>{const m=Math.max(1,Math.floor((Date.now()-t)/6e4));return m<60?m+' นาที':m<1440?Math.floor(m/60)+' ชม.':Math.floor(m/1440)+' วัน'};
+const age=x=>x.id[0]==='R'?'แจ้งมาแล้ว '+days(x.at):x.st==='assess'?'รอประเมิน '+days(x.at):'ไม่มีความเคลื่อนไหว '+days(last(x));
+const rq=st=>R.filter(r=>r.st===st).sort((a,b)=>(b.urgent||0)-(a.urgent||0)||a.at-b.at);
+const eq=st=>E.filter(e=>e.st===st).sort((a,b)=>(b.newInfo||0)-(a.newInfo||0)||last(a)-last(b));
+const norm=s=>s.toLowerCase().replace(/[\s.\-]/g,'');
+const sim=(a,b)=>{a=norm(a);b=norm(b);if(!a||!b)return 0;if(a===b)return 1;if(a.includes(b)||b.includes(a))return .9;const g=s=>new Set([...s].slice(1).map((c,i)=>s[i]+c)),x=g(a),y=g(b);return 2*[...x].filter(k=>y.has(k)).length/(x.size+y.size||1)};
+const near=(k,q,min=.4)=>L[k].map(v=>[sim(v,q),v]).filter(x=>x[0]>=min).sort((a,b)=>b[0]-a[0]).map(x=>x[1]);
+const used=(k,v)=>E.filter(e=>k==='type'?e.type===v:e.agent.includes(v)).length;
+const toast=t=>{$('#toast').textContent=t;clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').textContent='',3600)};
+/* ---------- ชิ้นส่วน ---------- */
+const btn=(a,t,c='')=>`<button type="button" class="${c}" data-a="${esc(a)}">${t}</button>`;
+const inp=(k,l,o={})=>`<label class="f"><span>${l}${o.req?' <i>*</i>':''}</span>${o.area?`<textarea id="f-${k}" data-f="${k}" placeholder="${o.ph||''}">${esc(D[k])}</textarea>`:`<input id="f-${k}" data-f="${k}" type="${o.type||'text'}" ${o.type==='number'?'min="0"':''} placeholder="${o.ph||''}" value="${esc(D[k])}">`}</label>`;
+const sel=(k,l,os,o={})=>`<label class="f"><span>${l}${o.req?' <i>*</i>':''}</span><select id="f-${k}" data-f="${k}"><option value="">เลือก</option>${os.map(x=>`<option ${D[k]===x?'selected':''}>${x}</option>`).join('')}</select></label>`;
+const chips=(k,l,os,o={})=>`<div class="f"><span>${l}${o.req?' <i>*</i>':''}</span><div class="ch">${os.map((x,i)=>{const[v,t]=Array.isArray(x)?x:[x,x];return`<label><input id="f-${k}-${i}" type="${o.multi?'checkbox':'radio'}" name="${k}" data-f="${k}" ${o.multi?'data-m="1"':''} value="${v}" ${(o.multi?(D[k]||[]).includes(v):D[k]===v)?'checked':''}>${t}</label>`}).join('')}</div></div>`;
+const links=r=>(r.link||'').split(/\s+/).filter(Boolean).map(u=>/^https?:\/\//i.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u)}</a>`:esc(u)).join('<br>');
+const U=x=>x.id[0]==='R'?(x.st==='verify'||x.st==='new'?x.urgent?1:x.st==='verify'?4:5:7):x.st==='assess'?x.opener===ME?2:6:x.newInfo?3:7;
+const flags=x=>(x.urgent&&(x.st==='new'||x.st==='verify')?'<span class="tag hot u1">เร่งด่วน</span> ':'')+(x.newInfo?'<span class="tag new u3">ข้อมูลใหม่</span> ':'');
+const hint=()=>`<details><summary>แบบไหนถือว่าเร่งด่วน</summary><ul>${HOT.map(h=>`<li>${h}</li>`).join('')}</ul><p class="dim">ข้อเสนอจาก AI ยังไม่ผ่านการตรวจโดยผู้เชี่ยวชาญ</p></details>`;
+const urg=()=>`<div class="soft"><label class="row"><input id="f-urgent" type="checkbox" data-f="urgent" data-b="1" ${D.urgent?'checked':''}><b>รายงานเร่งด่วน</b></label>${hint()}</div>`;
+/* combobox: A ค่าใกล้เคียงขึ้นก่อน ปุ่มเพิ่มอยู่ล่างสุด / B ถามยืนยันก่อนเพิ่มถ้ามีค่าใกล้เคียง / C เห็นทุกค่าเป็นปุ่ม */
+const cb=(k,l,req)=>{const m=k==='agent',val=m?D.agent||[]:D.type?[D.type]:[];
+return`<div class="f cb"><span>${l}${req?' <i>*</i>':''}</span>${val.map(v=>`<span class="pick">${esc(v)}<button type="button" aria-label="เอาออก" data-a="un:${k}:${esc(v)}">✕</button></span>`).join('')}${m||!val.length?`<input id="q-${k}" data-q="${k}" autocomplete="off" aria-label="${l}" placeholder="${S.v==='C'?'พิมพ์เพื่อกรองหรือเพิ่มค่า':'พิมพ์เพื่อค้นหา'}" value="${esc(D['q'+k])}"><div id="dd-${k}">${dd(k)}</div>`:''}</div>`};
+const dd=k=>{const q=(D['q'+k]||'').trim(),has=L[k].includes(q),op=v=>btn(`pick:${k}:${v}`,`${esc(v)} <span class="dim">ใช้แล้ว ${used(k,v)}</span>`);
+if(S.v==='C'){const vs=q?near(k,q,.3):L[k];return`<div class="ch" style="margin-top:8px">${vs.map(v=>btn(`pick:${k}:${v}`,esc(v))).join('')||'<span class="dim">ยังไม่มีค่านี้ในรายการ</span>'}${q&&!has?btn('add:'+k,`เพิ่ม “${esc(q)}”`,'p'):''}</div>`}
+if(!q)return D.open===k?`<div class="dd">${L[k].map(op).join('')||'<small>ยังไม่มีค่าในรายการ พิมพ์เพื่อเพิ่มค่าแรก</small>'}</div>`:'';
+const n=near(k,q);
+if(S.v==='B'&&S.ask===k)return`<div class="soft" style="margin-top:6px"><b>รายการมีค่าที่ใกล้เคียงอยู่แล้ว</b><p>หมายถึงค่าใดค่าหนึ่งนี้หรือเปล่า</p><div class="row">${n.map(v=>btn(`pick:${k}:${v}`,`ใช้ “${esc(v)}”`,'p')).join('')}${btn('force:'+k,`ไม่ใช่ เพิ่ม “${esc(q)}”`)}</div></div>`;
+return`<div class="dd">${n.length?`<small>${has?'ตรงกับที่พิมพ์':'ใกล้เคียงกับที่พิมพ์'}</small>`+n.map(op).join(''):'<small>ไม่พบค่าที่ใกล้เคียง</small>'}${has?'':btn('add:'+k,`เพิ่ม “${esc(q)}” เป็นค่าใหม่`,'add')}</div>`};
+/* ---------- ฟอร์มรายงาน ---------- */
+const opt=()=>`<div class="g2">${inp('amphoe','อำเภอ')}${inp('tambon','ตำบล')}${inp('occ','วันที่เกิด',{type:'date'})}${inp('sick','จำนวนผู้ได้รับผล',{type:'number',ph:'เว้นว่าง = ไม่ทราบ'})}${inp('dead','จำนวนผู้เสียชีวิต',{type:'number',ph:'เว้นว่าง = ไม่ทราบ'})}</div>${inp('link','ลิงก์ข่าวหรือโพสต์',{area:1,ph:'วางได้หลายลิงก์ บรรทัดละ 1 ลิงก์'})}<label class="f"><span>ไฟล์แนบ (รูปหรือ PDF)</span><input id="f-file" type="file" multiple></label>`;
+const now=()=>inp('when','วันเวลาที่แจ้ง',{req:1,type:'datetime-local'});
+const repForm=()=>`<h1>ส่งรายงาน</h1><p class="dim">1 ฉบับต่อ 1 แหล่งที่มา ไม่ต้องใส่ชื่อหรือเบอร์ติดต่อของใคร</p>`+(S.v==='A'?`<div class="two"><div>${inp('text','รายละเอียด',{req:1,area:1})}<div class="g2">${now()}${sel('prov','จังหวัด',PROV,{req:1})}${sel('src','ประเภทแหล่งที่มา',SRC,{req:1})}</div>${opt()}</div><div>${urg()}</div></div>`
+:S.v==='B'?`<div style="max-width:640px">${inp('text','เกิดอะไรขึ้น',{req:1,area:1})}<div class="g2">${sel('prov','จังหวัด',PROV,{req:1})}${sel('src','รู้มาจากไหน',SRC,{req:1})}</div>${now()}${urg()}<details class="box"><summary><b>เพิ่มรายละเอียด (ไม่บังคับ)</b></summary><br>${opt()}</details></div>`
+:`<div style="max-width:760px">${urg()}${chips('src','ได้ข้อมูลมาจาก',SRC,{req:1})}${sel('prov','จังหวัด',PROV,{req:1})}${inp('text','รายละเอียด',{req:1,area:1})}${now()}<h3>ถ้าทราบ</h3>${opt()}</div>`)+btn('send','ส่งรายงาน','p');
+const reporter=()=>`<main><nav>${btn('rt:form','ส่งรายงาน',S.tab!=='mine'?'on':'')}${btn('rt:mine','รายงานของฉัน',S.tab==='mine'?'on':'')}</nav>${S.tab==='mine'?`<h1>รายงานของฉัน</h1><table class="stack"><thead><tr><th>รายงาน<th>สถานะรายงาน<th>เหตุการณ์ที่ผูกอยู่</thead>${R.filter(r=>r.by===RE).sort((a,b)=>b.at-a.at).map(r=>{const e=evt(r.ev);return`<tr><td><b>${r.id} ${r.prov}</b><br>${esc(r.text)}<td><span class="tag">${RS[r.st]}</span><td>${e?ES[e.st]+(e.st==='closed'?'<br>'+esc(e.result):''):'<span class="dim">ยังไม่มี</span>'}`}).join('')}</table>`:repForm()}</main>`;
+/* ---------- รายละเอียดรายงาน ---------- */
+const repBody=r=>`<div class="row"><span class="tag u${U(r)}">${RS[r.st]}</span>${flags(r)}<span class="dim">${age(r)}</span></div><h1 style="margin-top:8px;font-size:26px">${r.id} ${r.prov}</h1><p style="font-size:18px">${esc(r.text)}</p><dl><dt>แหล่งที่มา<dd>${r.src}<dt>ผู้ได้รับผล<dd>${r.sick??'ไม่ทราบ'}<dt>ผู้เสียชีวิต<dd>${r.dead??'ไม่ทราบ'}<dt>อำเภอ / ตำบล<dd>${esc([r.amphoe,r.tambon].filter(Boolean).join(' / '))||'ไม่ระบุ'}<dt>วันที่เกิด<dd>${r.occ||'ไม่ทราบ'}${r.link?`<dt>ลิงก์ข่าวหรือโพสต์<dd style="overflow-wrap:anywhere">${links(r)}`:''}${r.files?.length?`<dt>ไฟล์แนบ<dd>${esc(r.files.join(', '))}`:''}<dt>ผู้รายงาน<dd>${r.by}</dl><br>`;
+const repAct=r=>S.mode==='link'?`<div class="soft"><h2>ผูกกับเหตุการณ์ไหน</h2><p class="dim">จังหวัดเดียวกันขึ้นก่อน</p>${E.filter(e=>e.st!=='closed').sort((a,b)=>b.provs.includes(r.prov)-a.provs.includes(r.prov)).map(e=>`<p>${btn('link:'+e.id,esc(e.name))} <span class="dim">${ES[e.st]}</span></p>`).join('')}${btn('mode:','ยกเลิก')}</div>`
+:r.st==='new'?`<div class="soft"><h2>คัดกรอง: เกี่ยวกับโรคจากสิ่งแวดล้อมและมลพิษไหม</h2><div class="row">${btn('rs:verify','เกี่ยวข้อง ไปตรวจสอบต่อ','p')}${btn('rs:irrelevant','ไม่เกี่ยวข้อง ปิดรายงาน')}${btn('urg',r.urgent?'ถอดเครื่องหมายเร่งด่วน':'ติดเร่งด่วน','link')}</div></div>`
+:r.st==='verify'?`<div class="soft"><h2>ตรวจสอบ: เกิดขึ้นจริงไหม</h2><div class="row">${btn('create','จริง เปิดเหตุการณ์ใหม่','p')}${btn('mode:link','จริง ผูกกับเหตุการณ์เดิม','p')}${btn('rs:unconfirmed','ยืนยันไม่ได้ ปิดรายงาน')}${btn('urg',r.urgent?'ถอดเครื่องหมายเร่งด่วน':'ติดเร่งด่วน','link')}</div></div>`
+:r.ev?`<p>ผูกกับ ${btn('open:'+r.ev,esc(evt(r.ev).name),'link')}</p>`:'';
+/* ---------- เหตุการณ์ ---------- */
+const must=()=>inp('name','ชื่อเหตุการณ์',{req:1})+inp('sum','สรุปเหตุการณ์',{req:1,area:1})+cb('type','ประเภทภัย',1)+provs();
+const provs=()=>`<div class="f"><span>จังหวัด <i>*</i></span>${(D.provs||[]).map(v=>`<span class="pick">${v}<button type="button" aria-label="เอาออก" data-a="unp:${v}">✕</button></span>`).join('')}<select id="f-addp" aria-label="เพิ่มจังหวัด" data-p="1"><option value="">เพิ่มจังหวัด</option>${PROV.filter(p=>!(D.provs||[]).includes(p)).map(p=>`<option>${p}</option>`).join('')}</select></div>`;
+const more=()=>cb('agent','สิ่งคุกคาม (เว้นว่างได้ถ้ายังไม่ทราบ)')+chips('media','ตัวกลาง',MED,{multi:1})+`<div class="g2">${inp('start','วันเริ่มเกิดเหตุ',{type:'date'})}${inp('sick','จำนวนผู้ป่วย',{type:'number',ph:'เว้นว่าง = ไม่ทราบ'})}${inp('dead','จำนวนผู้เสียชีวิต',{type:'number',ph:'เว้นว่าง = ไม่ทราบ'})}${inp('site','แหล่งกำเนิด')}</div>`+inp('meas','มาตรการที่ทำแล้ว');
+const assess=()=>chips('lvl','ระดับความเสี่ยง',LV,{req:1})+chips('action','Action',Object.entries(ACT),{req:1})+inp('why','เหตุผล',{req:1,area:1,ph:'รวมถึงวิธีประเมินที่ใช้'});
+const srcRep=()=>{const r=rep(S.sel);return r?`<div class="soft"><b>รายงานต้นทาง ${r.id}</b><br>${esc(r.text)} <span class="dim">(${r.src})</span></div>`:sel('src','ประเภทแหล่งที่มาของข้อมูล',SRC,{req:1})};
+const evForm=()=>{const ed=S.mode==='edit',c=btn('mode:','ยกเลิก');
+if(ed)return`<h1>แก้ข้อมูลเหตุการณ์</h1>${must()}${more()}<div class="row">${btn('save','บันทึก','p')}${c}</div>`;
+if(S.v==='A')return`<h1>เปิดเหตุการณ์</h1><p class="dim">บันทึกแล้วจะไปหน้าเหตุการณ์ ซึ่งมีช่องประเมินความเสี่ยงรออยู่</p>${srcRep()}<div class="two"><div>${must()}</div><div>${more()}</div></div><div class="row">${btn('save','เปิดเหตุการณ์','p')}${c}</div>`;
+if(S.v==='B')return`<h1>เปิดเหตุการณ์และประเมิน</h1>${srcRep()}${must()}<details class="box"><summary><b>รายละเอียดเพิ่ม (ไม่บังคับ)</b></summary><br>${more()}</details><div class="soft"><h2>ประเมินความเสี่ยงครั้งแรก</h2>${assess()}</div><div class="row">${btn('saveall','บันทึกทั้งหมด','p')}${btn('save','บันทึก ยังไม่ประเมิน')}${c}</div>`;
+return`<h1>เปิดเหตุการณ์</h1><div class="steps"><span class="on">ข้อมูลที่จำเป็น</span><span class="${S.step>1?'on':''}">ประเมินความเสี่ยง</span></div>${S.step===1?srcRep()+must()+`<p class="dim">ช่องที่ไม่บังคับไปเติมทีหลังในหน้าเหตุการณ์ได้</p><div class="row">${btn('step:2','ต่อไป','p')}${c}</div>`:assess()+`<div class="row">${btn('saveall','บันทึก','p')}${btn('save','ไว้ประเมินทีหลัง')}${btn('step:1','ย้อนกลับ')}</div>`}`};
+const evHead=e=>`<div class="row"><span class="tag u${U(e)}">${ES[e.st]}</span>${e.lvl?`<span class="tag">ความเสี่ยง${e.lvl}</span>`:''}${flags(e)}<span class="dim">${e.st==='closed'?'':age(e)}</span></div><h1 style="margin-top:8px;font-size:26px">${esc(e.name)}</h1><p>${esc(e.sum)}</p>`;
+const facts=e=>`<dl><dt>ประเภทภัย<dd>${esc(e.type)}<dt>สิ่งคุกคาม<dd>${esc(e.agent.join(', '))||'ยังไม่ทราบ'}<dt>ตัวกลาง<dd>${e.media.join(', ')||'ยังไม่ระบุ'}<dt>จังหวัด<dd>${e.provs.join(', ')}<dt>ผู้ป่วย<dd>${e.sick??'ไม่ทราบ'}<dt>ผู้เสียชีวิต<dd>${e.dead??'ไม่ทราบ'}<dt>วันเริ่มเกิดเหตุ<dd>${e.start||'ไม่ทราบ'}<dt>แหล่งกำเนิด<dd>${esc(e.site)||'ยังไม่ระบุ'}<dt>มาตรการที่ทำแล้ว<dd>${esc(e.meas)||'ยังไม่ระบุ'}<dt>ผู้เปิดเหตุการณ์<dd>${e.opener}</dl>${e.st!=='closed'?btn('mode:edit','แก้ข้อมูล','link'):''}`;
+const linked=e=>R.filter(r=>r.ev===e.id).sort((a,b)=>b.at-a.at).map(r=>`<p><b>${r.id}</b> <span class="dim">${r.src} ${days(r.at)}ก่อน</span><br>${esc(r.text)}${r.link?`<br><span style="overflow-wrap:anywhere">${links(r)}</span>`:''}</p>`).join('');
+const log=e=>`<ul class="log">${[...e.log].sort((a,b)=>b.at-a.at).map(l=>`<li><b>${esc(l.k)}</b> <span class="dim">${l.by} ${days(l.at)}ก่อน</span><br>${esc(l.t)}</li>`).join('')||'<li class="dim">ยังไม่มีบันทึก</li>'}</ul>`;
+const ack=e=>e.newInfo?`<div class="soft" style="background:var(--orgbg)"><b>มีรายงานใหม่ผูกเข้ามาหลังการประเมินล่าสุด</b><br>${esc(R.filter(r=>r.ev===e.id).sort((a,b)=>b.at-a.at)[0].text)}<br><br><div class="row">${btn('ack','รับทราบ','p')}${e.st==='monitor'?btn('act:re','ประเมินซ้ำ'):''}</div></div>`:'';
+const evAct=e=>{if(e.st==='closed')return`<div class="soft"><b>ผลสรุป</b><br>${esc(e.result)}</div>`;
+if(e.st==='assess')return e.opener===ME?`<div class="soft"><h2>ประเมินความเสี่ยงครั้งแรก</h2>${assess()}${btn('assess','บันทึกผลประเมิน','p')}</div>`:`<div class="soft"><h2>รอ${e.opener}ประเมินความเสี่ยงครั้งแรก</h2><p>ถ้ารับแทน คุณจะเป็นผู้เปิดเหตุการณ์และประเมินได้ทันที ระบบบันทึกว่าคุณรับแทน${e.opener}</p>${btn('take','รับแทน','p')}</div>`;
+const a=S.act||'note',m=e.st==='monitor',t=[['note','บันทึกการติดตาม'],...(m?[['re','ประเมินซ้ำ'],['esc','ส่งต่อทีมสอบสวนโรค']]:[]),['close','สิ้นสุดการติดตาม']];
+return`<div class="box"><nav>${t.map(([k,l])=>btn('act:'+k,l,a===k?'on':'')).join('')}</nav>${a==='note'?inp('note','ความคืบหน้า',{req:1,area:1})+btn('note','เพิ่มบันทึก','p'):a==='re'?assess()+btn('assess','บันทึกผลประเมินซ้ำ','p'):a==='esc'?inp('why','เหตุผลที่ส่งต่อ',{req:1,area:1})+'<p class="dim">ส่งต่อแล้วย้อนกลับไม่ได้</p>'+btn('esc','ส่งต่อ','p'):(m?'':chips('out','ผลการสอบสวน',OUT,{req:1}))+inp('why',m?'เหตุผล':'สรุปสั้น ๆ',{req:1,area:1})+'<p class="dim">สิ้นสุดแล้วเปิดกลับไม่ได้</p>'+btn('close','สิ้นสุดการติดตาม','p')}</div>`};
+/* ---------- แบบ A ---------- */
+const VA=()=>{const x=S.sel&&(rep(S.sel)||evt(S.sel)),bk=btn('close-sel','← กลับไปคิว','link');
+if(S.mode==='create'||S.mode==='edit')return`<main>${evForm()}</main>`;
+if(x?.id[0]==='R')return`<main style="max-width:860px">${bk}${repBody(x)}${repAct(x)}</main>`;
+if(x)return`<main>${bk}${evHead(x)}${ack(x)}<div class="two"><div>${evAct(x)}<h2>ลำดับเหตุการณ์</h2>${log(x)}</div><div><div class="box"><h2>ข้อมูลเหตุการณ์</h2>${facts(x)}</div><div class="box"><h2>รายงานที่ผูกอยู่</h2>${linked(x)}</div></div></div></main>`;
+const T=[['new','รอคัดกรอง',rq('new')],['verify','รอตรวจสอบ',rq('verify')],['assess','รอประเมิน',eq('assess')],['monitor','กำลังติดตาม',eq('monitor')],['referred','ส่งต่อแล้ว',eq('referred')],['closed','สิ้นสุดแล้ว',eq('closed')]],c=T.find(t=>t[0]===S.tab)||T[0];
+return`<main><div class="row" style="justify-content:space-between"><h1>คิวงาน</h1>${btn('create','เปิดเหตุการณ์เอง')}</div><nav>${T.map(t=>btn('tab:'+t[0],`${t[1]} ${t[2].length}`,t===c?'on':'')).join('')}</nav><p class="dim">เรียงเรื่องที่ค้างนานสุดขึ้นก่อน โดยรายงานเร่งด่วนและเหตุการณ์ที่มีข้อมูลใหม่อยู่บนสุด</p><table class="stack"><thead><tr><th>ค้างมา<th>เรื่อง<th>จังหวัด<th>${c[2][0]?.id[0]==='E'?'ผู้เปิดเหตุการณ์':'แหล่งที่มา'}</thead>${c[2].map(x=>`<tr data-a="open:${x.id}" tabindex="0"><td><b>${age(x)}</b><td>${flags(x)}${esc(x.name||x.text)}<br><span class="dim">${x.id}</span><td>${x.prov||x.provs.join(', ')}<td>${x.src||x.opener}`).join('')||`<tr><td colspan="4">${R.length?'ไม่มีเรื่องในขั้นนี้':'ยังไม่มีเรื่อง เปลี่ยนบทบาทเป็นผู้รายงานเพื่อส่งรายงานฉบับแรก หรือกดเปิดเหตุการณ์เอง'}`}</table></main>`};
+/* ---------- แบบ B ---------- */
+const VB=()=>{const x=S.sel&&(rep(S.sel)||evt(S.sel)),todo=[...rq('new'),...rq('verify')],mine=eq('assess').filter(e=>e.opener===ME),oth=eq('assess').filter(e=>e.opener!==ME),inf=[...eq('monitor'),...eq('referred')];
+const G=[['เร่งด่วน',todo.filter(r=>r.urgent)],['เหตุการณ์ที่คุณต้องประเมิน',mine],['มีข้อมูลใหม่',inf.filter(e=>e.newInfo)],['รอตรวจสอบ',rq('verify').filter(r=>!r.urgent)],['รอคัดกรอง',rq('new').filter(r=>!r.urgent)],['รอคนอื่นประเมิน (รับแทนได้)',oth],['ติดตามอยู่',inf.filter(e=>!e.newInfo)]];
+const open=x||S.mode==='create';
+return`<div class="inbox ${open?'open':''}"><div class="list"><div style="padding:12px 16px">${btn('create','เปิดเหตุการณ์เอง')}</div>${G.filter(g=>g[1].length).map(g=>`<h2 class="u${U(g[1][0])}">${g[0]} ${g[1].length}</h2>${g[1].map(i=>`<button class="item u${U(i)} ${S.sel===i.id?'on':''}" data-a="open:${i.id}"><b>${esc((i.name||i.text).slice(0,62))}</b><span class="row dim"><span>${i.prov||i.provs.join(', ')} · ${i.id[0]==='R'?RS[i.st]:i.st==='assess'?'รอประเมิน':ES[i.st]}</span><span>${age(i)}</span></span></button>`).join('')}`).join('')}</div>
+<div class="pane">${open?btn('close-sel','← กล่องงาน','link back'):''}${S.mode==='create'||S.mode==='edit'?evForm():!x?R.length?'<h1>เลือกเรื่องจากรายการ</h1><p>เรื่องบนสุดคือเรื่องที่ควรทำก่อน</p>':'<h1>ยังไม่มีเรื่อง</h1><p>เปลี่ยนบทบาทเป็นผู้รายงานเพื่อส่งรายงานฉบับแรก หรือกดเปิดเหตุการณ์เอง</p>':x.id[0]==='R'?repBody(x)+repAct(x):evHead(x)+ack(x)+evAct(x)+`<details class="box"><summary><b>ข้อมูลเหตุการณ์</b> <span class="dim">${esc(x.type)} · ${x.provs.join(', ')} · ผู้ป่วย ${x.sick??'ไม่ทราบ'}</span></summary><br>${facts(x)}</details><details class="box"><summary><b>รายงานที่ผูกอยู่ ${R.filter(r=>r.ev===x.id).length} ฉบับ</b></summary><br>${linked(x)}</details>${log(x)}`}</div></div>`};
+/* ---------- แบบ C ---------- */
+const VC=()=>{const x=S.sel&&(rep(S.sel)||evt(S.sel)),C=[['รอคัดกรอง',rq('new')],['รอตรวจสอบ',rq('verify')],['รอประเมิน',eq('assess')],['กำลังติดตาม',eq('monitor')],['ส่งต่อแล้ว',eq('referred')]];
+const step=e=>`<div class="steps">${['assess','monitor','referred','closed'].map(s=>`<span class="${s===e.st?'on':''}">${{assess:'ประเมิน',monitor:'ติดตาม',referred:'ส่งต่อ',closed:'สิ้นสุด'}[s]}</span>`).join('')}</div>`;
+return`<main style="max-width:none"><div class="row" style="justify-content:space-between;margin-bottom:12px"><h1>บอร์ดงาน</h1>${btn('create','เปิดเหตุการณ์เอง')}</div><div class="board">${C.map(c=>`<div class="col"><h2>${c[0]} ${c[1].length}</h2>${c[1][0]?`<p class="dim">ค้างนานสุด ${days(Math.min(...c[1].map(i=>i.id[0]==='E'?last(i):i.at)))}</p>`:''}${c[1].map(i=>`<button class="card ${i.urgent||i.newInfo?'hot':''}" data-a="open:${i.id}">${flags(i)}<b>${esc((i.name||i.text).slice(0,70))}</b><span class="dim">${i.prov||i.provs.join(', ')}${i.opener&&i.st==='assess'?' · '+i.opener:''}<br>${age(i)}</span></button>`).join('')||'<p class="dim">ว่าง</p>'}</div>`).join('')}</div></main>${x||S.mode==='create'?`<div class="shade" data-a="close-sel"></div><div class="draw" role="dialog" aria-label="รายละเอียด">${btn('close-sel','ปิด ✕','link')}${S.mode==='create'||S.mode==='edit'?evForm():x.id[0]==='R'?repBody(x)+repAct(x):step(x)+evHead(x)+ack(x)+evAct(x)+`<h2>ข้อมูลเหตุการณ์</h2>${facts(x)}<h3>รายงานที่ผูกอยู่</h3>${linked(x)}<h3>ลำดับเหตุการณ์</h3>${log(x)}`}</div>`:''}`};
+/* ---------- ผู้ดูแลระบบ ---------- */
+const admin=()=>`<main><h1>รายการประเภทภัยและสิ่งคุกคาม</h1><p class="dim">แก้ชื่อหรือรวมค่ามีผลกับทุกเหตุการณ์ รวมถึงเรื่องที่สิ้นสุดแล้ว ลบได้เฉพาะค่าที่ยังไม่ถูกใช้ หน้านี้มีแบบเดียว</p><div class="g2">${[['type','ประเภทภัย'],['agent','สิ่งคุกคาม']].map(([k,l])=>`<div class="box"><h2>${l}</h2>${[...L[k]].sort((a,b)=>a.localeCompare(b,'th')).map(v=>{const n=near(k,v,.6).filter(x=>x!==v),id=k+':'+v;return`<div style="border-top:1px solid var(--line);padding:10px 0"><div class="row"><b>${esc(v)}</b><span class="dim">${used(k,v)} เหตุการณ์</span>${n.length?`<span class="tag new">อาจซ้ำกับ ${esc(n[0])}</span>`:''}</div>${S.mode==='ren:'+id?inp('ren','ชื่อใหม่')+btn('doren:'+id,'บันทึก','p')+btn('mode:','ยกเลิก'):S.mode==='mrg:'+id?`${sel('into','รวมเข้ากับ',L[k].filter(x=>x!==v))}${btn('domrg:'+id,`รวม แล้วเลิกใช้ “${esc(v)}”`,'p')}${btn('mode:','ยกเลิก')}`:`<div class="row">${btn('ren:'+id,'แก้ชื่อ','link')}${btn('mrg:'+id,'รวมค่า','link')}${used(k,v)?'':btn('del:'+id,'ลบ','link')}</div>`}</div>`}).join('')||'<p>ยังไม่มีค่า ผู้ประเมินเพิ่มได้ตอนเปิดเหตุการณ์</p>'}</div>`).join('')}</div></main>`;
+/* ---------- การกระทำ ---------- */
+const draw=()=>{keep();$('#app').innerHTML=S.role==='re'?reporter():S.role==='ad'?admin():{A:VA,B:VB,C:VC}[S.v]();$('#swl').textContent=S.v+' '+V[S.v]};
+const need=o=>{const m=Object.entries(o).filter(([k])=>!(Array.isArray(D[k])?D[k].length:String(D[k]??'').trim())).map(x=>x[1]);if(m.length)toast('ยังขาด: '+m.join(', '));return!m.length};
+const M={name:'ชื่อเหตุการณ์',sum:'สรุปเหตุการณ์',type:'ประเภทภัย',provs:'จังหวัด'},AS={lvl:'ระดับความเสี่ยง',action:'Action',why:'เหตุผล'};
+const num=v=>v===''||v==null?undefined:+v,put=(e,k,t)=>e.log.push({at:Date.now(),by:ME,k,t});
+const doAssess=e=>{e.lvl=D.lvl;e.st=D.action;e.newInfo=0;put(e,`ประเมินความเสี่ยง: ${D.lvl} → ${ACT[D.action]}`,D.why);if(e.st==='closed')e.result=D.why};
+const clear=()=>{D={};S.mode=S.act=S.ask=null;S.step=1};
+const pick=(k,v)=>{if(k==='type')D.type=v;else D.agent=[...new Set([...(D.agent||[]),v])];D['q'+k]='';D.open=S.ask=null};
+const add=k=>{const q=D['q'+k].trim();L[k].push(q);pick(k,q);toast(`เพิ่ม “${q}” ในรายการกลางแล้ว`)};
+const setV=v=>{S.v=v;const u=new URL(location);u.searchParams.has('variant')&&u.searchParams.set('variant',v);u.hash=v;try{history.replaceState(null,'',u)}catch{location.hash=v}};
+const stamp=()=>{const d=new Date;return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
+const X={
+seed:()=>{if(DB.seeded===1)return toast('มีข้อมูลตัวอย่างอยู่แล้ว');seed();addLinks();clear();S.sel=null;toast('ใส่ข้อมูลตัวอย่างแล้ว')},
+wipe:()=>{if(!X.w){X.w=setTimeout(()=>X.w=0,4000);return toast('กดล้างข้อมูลอีกครั้งเพื่อยืนยัน')}R.length=E.length=L.type.length=L.agent.length=0;DB.seeded=2;clear();S.sel=null;toast('ล้างข้อมูลแล้ว')},
+var:d=>{const k=Object.keys(V);setV(k[(k.indexOf(S.v)+ +d+3)%3])},
+tab:t=>S.tab=t,rt:t=>{S.tab=t;D={when:stamp()}},open:id=>{clear();S.sel=id;scrollTo(0,0)},'close-sel':()=>{clear();S.sel=null},
+act:a=>{D={};S.act=a},step:n=>{if(n==='2'&&!need(rep(S.sel)?M:{...M,src:'แหล่งที่มา'}))return;S.step=+n},
+mode:m=>{S.mode=m||null;D={};if(m==='edit'){const e=evt(S.sel);D={...e,agent:[...e.agent],media:[...e.media],provs:[...e.provs]}}},
+rs:s=>{const r=rep(S.sel);r.st=s;toast(`${r.id}: ${RS[s]}`);if(s!=='verify')S.sel=null},urg:()=>{const r=rep(S.sel);r.urgent=!r.urgent},
+create:()=>{const r=rep(S.sel);clear();if(!r)S.sel=null;S.mode='create';D=r?{provs:[r.prov],sick:r.sick,dead:r.dead,start:r.occ}:{provs:[]};scrollTo(0,0)},
+link:id=>{const r=rep(S.sel),e=evt(id);r.st='confirmed';r.ev=id;if(e.st!=='assess')e.newInfo=1;clear();S.sel=id;toast('ผูกรายงานแล้ว')},
+save:()=>mk(false),saveall:()=>mk(true),
+assess:()=>{if(!need(AS))return;doAssess(evt(S.sel));clear();toast('บันทึกผลประเมินแล้ว')},
+take:()=>{const e=evt(S.sel);put(e,'รับแทน',`${ME}รับแทน${e.opener}`);e.opener=ME},ack:()=>{const e=evt(S.sel);e.newInfo=0;put(e,'รับทราบข้อมูลใหม่','')},
+note:()=>{if(!need({note:'ความคืบหน้า'}))return;put(evt(S.sel),'บันทึกการติดตาม',D.note);clear()},
+esc:()=>{if(!need({why:'เหตุผล'}))return;const e=evt(S.sel);e.st='referred';put(e,'ยกระดับ: ส่งต่อทีมสอบสวนโรค',D.why);clear()},
+close:()=>{const e=evt(S.sel),f=e.st==='referred';if(!need(f?{out:'ผลการสอบสวน',why:'สรุป'}:{why:'เหตุผล'}))return;e.result=(f?D.out+': ':'')+D.why;e.st='closed';e.newInfo=0;put(e,'สิ้นสุดการติดตาม',e.result);clear()},
+pick:(k,...v)=>pick(k,v.join(':')),un:(k,...v)=>{if(k==='type')D.type='';else D.agent=D.agent.filter(x=>x!==v.join(':'))},unp:v=>D.provs=D.provs.filter(x=>x!==v),
+add:k=>{if(S.v==='B'&&near(k,D['q'+k]).length)S.ask=k;else add(k)},force:add,
+send:()=>{if(!need({text:'รายละเอียด',prov:'จังหวัด',src:'แหล่งที่มา',when:'วันเวลาที่แจ้ง'}))return;R.push({id:'R-'+String(R.length+1).padStart(3,'0'),at:+new Date(D.when),prov:D.prov,text:D.text,src:D.src,occ:D.occ,amphoe:D.amphoe,tambon:D.tambon,link:D.link,files:[...$('#f-file').files].map(f=>f.name),sick:num(D.sick),dead:num(D.dead),urgent:D.urgent?1:0,st:'new',by:RE});S.tab='mine';D={};toast('ส่งรายงานแล้ว')},
+ren:(k,...v)=>{D={ren:v.join(':')};S.mode='ren:'+k+':'+v.join(':')},mrg:(k,...v)=>{const x=v.join(':');D={into:near(k,x,.6).find(y=>y!==x)};S.mode='mrg:'+k+':'+x},
+doren:(k,...v)=>{const o=v.join(':'),n=(D.ren||'').trim();if(!n||(n!==o&&L[k].includes(n)))return toast('ชื่อว่างหรือซ้ำกับค่าที่มีอยู่ ถ้าซ้ำให้ใช้รวมค่า');swap(k,o,n);L[k][L[k].indexOf(o)]=n;clear()},
+domrg:(k,...v)=>{const o=v.join(':');if(!need({into:'ค่าที่จะรวมเข้า'}))return;const n=used(k,o);swap(k,o,D.into);L[k]=L[k].filter(x=>x!==o);toast(`รวม “${o}” เข้ากับ “${D.into}” แล้ว (${n} เหตุการณ์เปลี่ยนตาม)`);clear()},
+del:(k,...v)=>L[k]=L[k].filter(x=>x!==v.join(':'))};
+const swap=(k,o,n)=>E.forEach(e=>{if(k==='type'){if(e.type===o)e.type=n}else e.agent=[...new Set(e.agent.map(a=>a===o?n:a))]});
+const mk=as=>{const ed=S.mode==='edit',r=rep(S.sel);if(!need({...M,...(ed||r?{}:{src:'แหล่งที่มา'}),...(as?AS:{})}))return;
+const f={name:D.name,sum:D.sum,type:D.type,agent:D.agent||[],media:D.media||[],provs:D.provs,sick:num(D.sick),dead:num(D.dead),start:D.start,site:D.site,meas:D.meas};
+if(ed){Object.assign(evt(S.sel),f);return clear()}
+const e={...f,id:'E-'+String(E.length+1).padStart(3,'0'),st:'assess',opener:ME,at:Date.now(),log:[]};E.push(e);
+if(r){r.st='confirmed';r.ev=e.id}else R.push({id:'R-'+String(R.length+1).padStart(3,'0'),at:Date.now(),prov:D.provs[0],text:D.sum,src:D.src,sick:f.sick,dead:f.dead,st:'confirmed',ev:e.id,by:ME});
+if(as)doAssess(e);clear();S.sel=e.id;toast(as?'เปิดเหตุการณ์และบันทึกผลประเมินแล้ว':'เปิดเหตุการณ์แล้ว รอประเมินความเสี่ยง');scrollTo(0,0)};
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b)return;const[a,...r]=b.dataset.a.split(':');X[a](...r);
+const od=[...document.querySelectorAll('.pane details,.draw details')].map(d=>d.open);draw();if(!['open','close-sel','var'].includes(a))document.querySelectorAll('.pane details,.draw details').forEach((d,i)=>d.open=od[i]||false)});
+document.addEventListener('input',ev=>{const t=ev.target;if(t.dataset.q){D['q'+t.dataset.q]=t.value;S.ask=null;$('#dd-'+t.dataset.q).innerHTML=dd(t.dataset.q)}else if(t.dataset.p){D.provs=[...(D.provs||[]),t.value];const o=[...document.querySelectorAll('.pane details')].map(d=>d.open);draw();document.querySelectorAll('.pane details').forEach((d,i)=>d.open=o[i])}else if(t.dataset.m)D[t.dataset.f]=t.checked?[...(D[t.dataset.f]||[]),t.value]:D[t.dataset.f].filter(v=>v!==t.value);else if(t.dataset.f)D[t.dataset.f]=t.dataset.b?t.checked:t.value});
+document.addEventListener('focusin',ev=>{const k=ev.target.dataset?.q;if(k&&S.v!=='C'){D.open=k;$('#dd-'+k).innerHTML=dd(k)}});
+document.addEventListener('keydown',ev=>{if(ev.target.matches('tr[data-a]')&&ev.key==='Enter')return ev.target.click();if(ev.target.matches('input,textarea,select,[contenteditable]'))return;if(ev.key==='ArrowLeft'||ev.key==='ArrowRight'){X.var(ev.key==='ArrowLeft'?-1:1);draw()}});
+$('#role').addEventListener('change',ev=>{S.role=ev.target.value;if(S.role==='as'||S.role==='a2'){ME=S.role==='as'?'ผู้ประเมิน 1':'ผู้ประเมิน 2';S.role='as'}clear();S.sel=null;S.tab='new';if(S.role==='re')D={when:stamp()};draw()});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(V[v]&&v!==S.v){S.v=v;draw()}});
+draw();
+}</script></body></html>
