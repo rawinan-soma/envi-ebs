@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!-- PROTOTYPE - ทิ้งได้ ห้ามใช้เป็นโค้ดจริง
 คำถาม (issue #18): ฟอร์มรายงาน คิวคัดกรอง และหน้าเหตุการณ์ควรหน้าตาและทำงานอย่างไร
-สามแบบ สลับด้วย ?variant=A|B|C หรือ #A #B #C ไม่มีข้อมูลตัวอย่าง เก็บใน localStorage กดล้างข้อมูลได้ -->
+สามแบบ สลับด้วย ?variant=A|B|C หรือ #A #B #C มีข้อมูลตัวอย่างสมมติ เก็บใน localStorage กดล้างข้อมูลได้ -->
 <html lang="th"><head><meta charset="utf-8"><title>ต้นแบบหน้าจอ Envi-EBS</title>
-<meta name="claude:search" content="ต้นแบบหน้าจอที่กดได้ของระบบเฝ้าระวังเหตุการณ์โรคจากสิ่งแวดล้อมและมลพิษ มีสามแบบให้สลับเทียบกัน คือ ตารางคิว กล่องงาน และบอร์ด ลองส่งรายงาน คัดกรอง เปิดเหตุการณ์ ประเมินความเสี่ยง และรวมค่าซ้ำได้ เริ่มจากว่างและเก็บข้อมูลในเบราว์เซอร์ของผู้ลองเท่านั้น">
+<meta name="claude:search" content="ต้นแบบหน้าจอที่กดได้ของระบบเฝ้าระวังเหตุการณ์โรคจากสิ่งแวดล้อมและมลพิษ มีสามแบบให้สลับเทียบกัน คือ ตารางคิว กล่องงาน และบอร์ด ลองส่งรายงาน คัดกรอง เปิดเหตุการณ์ ประเมินความเสี่ยง และรวมค่าซ้ำได้ มีข้อมูลตัวอย่างที่เป็นเรื่องสมมติ และเก็บข้อมูลในเบราว์เซอร์ของผู้ลองเท่านั้น">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <style>
@@ -56,7 +56,7 @@ nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);marg
 @media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.inbox{grid-template-columns:minmax(0,1fr)}.inbox.open .list,.inbox:not(.open) .pane{display:none}.back{display:inline-block}}
 @media(max-width:640px){.stack thead{display:none}.stack tr{display:block;border-bottom:1px solid var(--line);padding:8px 0}.stack td{display:block;border:0;padding:2px 8px}}
 </style></head><body>
-<header><b>Envi-EBS</b><span>ต้นแบบ ข้อมูลเก็บในเบราว์เซอร์นี้เท่านั้น</span><label for="role">ดูในบทบาท <select id="role"><option value="as">ผู้ประเมิน 1</option><option value="a2">ผู้ประเมิน 2</option><option value="re">ผู้รายงาน</option><option value="ad">ผู้ดูแลระบบ</option></select></label><button type="button" data-a="wipe">ล้างข้อมูล</button></header>
+<header><b>Envi-EBS</b><span>ต้นแบบ ข้อมูลตัวอย่างเป็นเรื่องสมมติ</span><label for="role">ดูในบทบาท <select id="role"><option value="as">ผู้ประเมิน 1</option><option value="a2">ผู้ประเมิน 2</option><option value="re">ผู้รายงาน</option><option value="ad">ผู้ดูแลระบบ</option></select></label><button type="button" data-a="seed">ใส่ข้อมูลตัวอย่าง</button><button type="button" data-a="wipe">ล้างข้อมูล</button></header>
 <div id="app"></div><div id="toast" role="status"></div>
 <div id="sw"><button data-a="var:-1" aria-label="แบบก่อนหน้า">←</button><span id="swl"></span><button data-a="var:1" aria-label="แบบถัดไป">→</button></div>
 <script>{
@@ -70,12 +70,28 @@ const OUT=['ยืนยันว่าเป็นโรคจากสิ่�
 const RS={new:'รอคัดกรอง',verify:'รอตรวจสอบ',irrelevant:'ปิด: ไม่เกี่ยวข้อง',unconfirmed:'ปิด: ไม่ยืนยัน',confirmed:'ปิด: ยืนยันแล้ว'};
 const ES={assess:'อยู่ระหว่างประเมินความเสี่ยง',monitor:'กำลังติดตาม',referred:'ส่งต่อทีมสอบสวนโรคแล้ว',closed:'สิ้นสุดการติดตาม'};
 const HOT=['รังสีรั่วหรือสูญหาย','ระเบิด ไฟไหม้ หรือสารเคมีรั่วจากสถานประกอบการ','สารเคมีหรือน้ำมันลงแหล่งน้ำ','ก๊าซพิษในชุมชนที่มีผู้ได้รับผลหลายคน','เหตุที่เข้าเกณฑ์ IHR Annex 2'];
-/* เริ่มจากว่าง เก็บในเบราว์เซอร์ของผู้ลองเท่านั้น */
+/* เก็บในเบราว์เซอร์ของผู้ลองเท่านั้น */
 const KEY='envi-ebs-proto',DB=(()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch{}})()||{L:{type:[],agent:[]},R:[],E:[]},{L,R,E}=DB;
 const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(DB))}catch{}};
 const V={A:'ตารางคิวและหน้าเต็ม',B:'กล่องงานเดียว',C:'บอร์ดตามสถานะ'};
 const qp=new URLSearchParams(location.search).get('variant'),h0=location.hash.slice(1);
 const S={v:V[qp]?qp:V[h0]?h0:'A',role:'as',tab:'new',sel:null,mode:null,act:null,step:1,ask:null};let D={};
+/* ---------- ข้อมูลตัวอย่าง (เรื่องสมมติ) ต่อท้ายของเดิม ไม่เขียนทับ ---------- */
+const seed=()=>{const ago=d=>Date.now()-d*DAY,A='ผู้ประเมิน 1',B='ผู้ประเมิน 2',id=(p,n)=>p+String(n).padStart(3,'0'),e0=E.length;
+for(const[k,v]of[['type',['โลหะหนัก','มลพิษอากาศ','สารเคมีรั่วไหล','มลพิษทางอากาศ']],['agent',['ตะกั่ว','สารตะกั่ว','PM2.5','แอมโมเนีย','แคดเมียม','สารหนู']]])v.forEach(x=>L[k].includes(x)||L[k].push(x));
+const as=(d,by,l,a,t)=>({at:ago(d),by,k:`ประเมินความเสี่ยง: ${l} → ${a}`,t}),nt=(d,by,t)=>({at:ago(d),by,k:'บันทึกการติดตาม',t});
+[{name:'กลิ่นสารเคมีจากโรงงานรีไซเคิล สมุทรสาคร',sum:'ชาวบ้าน 9 คนเวียนศีรษะหลังโรงงานรีไซเคิลเดินเครื่อง อาการหายเองทุกคน',type:'มลพิษทางอากาศ',agent:[],media:['อากาศ'],provs:['สมุทรสาคร'],sick:9,dead:0,st:'closed',opener:B,lvl:'ต่ำ',at:ago(70),result:'โรงงานแก้ระบบดูดควันแล้ว ไม่มีผู้ป่วยใหม่',log:[as(69,B,'ต่ำ','ติดตาม','อาการไม่รุนแรงและหายเอง'),{at:ago(48),by:B,k:'สิ้นสุดการติดตาม',t:'โรงงานแก้ระบบดูดควันแล้ว ไม่มีผู้ป่วยใหม่'}]},
+{name:'สารหนูในแม่น้ำ เชียงราย',sum:'พบสารหนูเกินมาตรฐานในแม่น้ำหลายจุด ประชาชนใช้น้ำทำเกษตร',type:'โลหะหนัก',agent:['สารหนู'],media:['น้ำ'],provs:['เชียงราย','เชียงใหม่'],st:'referred',opener:B,lvl:'สูง',at:ago(58),log:[as(57,B,'สูง','ส่งต่อทีมสอบสวนโรค','พื้นที่กว้าง ใช้น้ำหลายอำเภอ'),nt(20,A,'ทีมลงพื้นที่แล้ว รอผลปัสสาวะ')]},
+{name:'ตะกั่วในเด็กเล็ก กาญจนบุรี',sum:'เด็กในศูนย์เด็กเล็กมีตะกั่วในเลือดเกินค่าอ้างอิง สงสัยน้ำจากลำห้วย',type:'โลหะหนัก',agent:['ตะกั่ว'],media:['น้ำ','อาหาร'],provs:['กาญจนบุรี'],sick:5,dead:0,st:'monitor',opener:A,lvl:'ปานกลาง',newInfo:1,at:ago(38),log:[as(37,A,'ปานกลาง','ติดตาม','จำนวนยังน้อย รอผลตรวจน้ำ'),nt(15,B,'เก็บตัวอย่างน้ำแล้ว 6 จุด')]},
+{name:'ฝุ่นจากโรงโม่หิน สระบุรี',sum:'เด็กในหมู่บ้านใกล้โรงโม่หินไอเรื้อรัง 6 คน',type:'มลพิษอากาศ',agent:[],media:['อากาศ'],provs:['สระบุรี'],sick:6,st:'monitor',opener:B,lvl:'ต่ำ',at:ago(25),log:[as(24,B,'ต่ำ','ติดตาม','อาการไม่รุนแรง'),nt(4,B,'โรงงานเริ่มฉีดน้ำลดฝุ่น')]},
+{name:'ควันโรงหลอมโลหะ ปราจีนบุรี',sum:'ชาวบ้านรอบโรงหลอม 14 คนไอหลังโรงงานปล่อยควัน',type:'มลพิษอากาศ',agent:['แคดเมียม','สารตะกั่ว'],media:['อากาศ'],provs:['ปราจีนบุรี'],sick:14,st:'assess',opener:B,at:ago(5),log:[]},
+{name:'น้ำบ่อปนเปื้อนตัวทำละลาย ชลบุรี',sum:'น้ำบ่อตื้น 4 หลังคาเรือนมีกลิ่นตัวทำละลาย ยังไม่มีผู้ป่วย',type:'สารเคมีรั่วไหล',agent:[],media:['น้ำ'],provs:['ชลบุรี'],sick:0,st:'assess',opener:A,at:ago(3),log:[]}].forEach(e=>E.push({...e,id:id('E-',E.length+1)}));
+[[72,'สมุทรสาคร','ได้กลิ่นเหม็นจากโรงงานรีไซเคิล เวียนศีรษะ',3,9,'confirmed',0],[60,'เชียงราย','พบสารหนูในแม่น้ำ',1,,'confirmed',1],[40,'กาญจนบุรี','ผลเลือดเด็กในศูนย์เด็กเล็กมีตะกั่วเกินค่าอ้างอิง 5 คน',0,5,'confirmed',2],[27,'สระบุรี','ร้องเรียนฝุ่นจากโรงโม่หิน เด็กไอเรื้อรัง',6,6,'confirmed',3],
+[14,'นนทบุรี','โพสต์อ้างว่าน้ำประปามีสารพิษ',5,,'unconfirmed'],[12,'ตาก','พบปลาตายในลำห้วยใต้เหมือง ชาวบ้านมีผื่นคัน',3,8,'verify'],[10,'ขอนแก่น','ข่าวคนงานพลัดตกนั่งร้านในไซต์ก่อสร้าง',4,1,'irrelevant'],[9,'ลำปาง','ผู้ป่วยหอบหืดมาห้องฉุกเฉินเพิ่มขึ้นช่วงหมอกควัน',0,,'new'],
+[6,'ปราจีนบุรี','โรงหลอมเศษโลหะปล่อยควันเหลือง ชาวบ้านไอ',3,14,'confirmed',4],[5,'ชลบุรี','น้ำบ่อมีกลิ่นตัวทำละลาย',1,0,'confirmed',5],[4,'ระยอง','ชาวประมงพบคราบน้ำมันใกล้หาด',4,,'new'],[2,'กาญจนบุรี','ตรวจเลือดเด็กซ้ำ พบตะกั่วสูงเพิ่มอีก 3 คน',0,3,'confirmed',2],[1,'สงขลา','ข่าวรถชนกันหลายคันบนทางหลวง',4,2,'new'],
+[.6,'สมุทรปราการ','ถังแอมโมเนียในโรงน้ำแข็งรั่ว คนงานและชาวบ้านไป รพ. 12 คน',0,12,'verify',,1],[.2,'ระยอง','ชาวบ้านใกล้นิคมได้กลิ่นฉุน แสบตา ราว 30 คน มีรถดับเพลิงเข้าโรงงาน',5,30,'new',,1]
+].forEach(([d,prov,text,src,sick,st,ev,urgent])=>R.push({id:id('R-',R.length+1),at:ago(d),prov,text,src:SRC[src],sick,st,ev:ev==null?undefined:E[e0+ev].id,urgent:urgent||0,by:RE}));DB.seeded=1};
+if(!DB.seeded&&!R.length&&!E.length)seed();
 /* ---------- กติกา ---------- */
 const rep=id=>R.find(r=>r.id===id),evt=id=>E.find(e=>e.id===id);
 const last=e=>Math.max(e.at,...e.log.map(l=>l.at));
@@ -169,7 +185,8 @@ const add=k=>{const q=D['q'+k].trim();L[k].push(q);pick(k,q);toast(`เพิ่
 const setV=v=>{S.v=v;const u=new URL(location);u.searchParams.has('variant')&&u.searchParams.set('variant',v);u.hash=v;try{history.replaceState(null,'',u)}catch{location.hash=v}};
 const stamp=()=>{const d=new Date;return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)};
 const X={
-wipe:()=>{if(!X.w){X.w=setTimeout(()=>X.w=0,4000);return toast('กดล้างข้อมูลอีกครั้งเพื่อยืนยัน')}R.length=E.length=L.type.length=L.agent.length=0;clear();S.sel=null;toast('ล้างข้อมูลแล้ว')},
+seed:()=>{if(DB.seeded===1)return toast('มีข้อมูลตัวอย่างอยู่แล้ว');seed();clear();S.sel=null;toast('ใส่ข้อมูลตัวอย่างแล้ว')},
+wipe:()=>{if(!X.w){X.w=setTimeout(()=>X.w=0,4000);return toast('กดล้างข้อมูลอีกครั้งเพื่อยืนยัน')}R.length=E.length=L.type.length=L.agent.length=0;DB.seeded=2;clear();S.sel=null;toast('ล้างข้อมูลแล้ว')},
 var:d=>{const k=Object.keys(V);setV(k[(k.indexOf(S.v)+ +d+3)%3])},
 tab:t=>S.tab=t,rt:t=>{S.tab=t;D={when:stamp()}},open:id=>{clear();S.sel=id;scrollTo(0,0)},'close-sel':()=>{clear();S.sel=null},
 act:a=>{D={};S.act=a},step:n=>{if(n==='2'&&!need(rep(S.sel)?M:{...M,src:'แหล่งที่มา'}))return;S.step=+n},
