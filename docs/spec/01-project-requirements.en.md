@@ -103,6 +103,7 @@ These proposals fill in details that the earlier decisions do not specify. The s
 | A-04 | After login, an assessor lands on the inbox, an Operation Manager on the search page, a reporter on My reports, and an admin on the accounts page. A user with several roles gets the first match in this order. |
 | A-05 | Deactivating an account ends all of its sessions immediately, and issuing a new password link disables the previous link. |
 | A-06 | When an assessor deletes an attachment, the system also clears the file name from the database, because the name may contain a patient's name. |
+| A-07 | Details of each FR that the earlier agreements do not specify, such as rejecting a request, keeping typed text, and showing 0/0, follow the [software requirement specification](03-software-requirements-specification.en.md). |
 
 ## 10. Related documents
 

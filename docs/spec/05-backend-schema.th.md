@@ -4,30 +4,15 @@
 
 กติกาทางธุรกิจมาจากข้อที่เจ้าของระบบตกลงแล้วใน[ข้อกำหนดความต้องการของซอฟต์แวร์](03-software-requirements-specification.th.md) ส่วนชื่อตาราง ชื่อคอลัมน์ ชนิดข้อมูล และ index เป็นข้อเสนอที่ทีมพัฒนาปรับได้ รหัส A และ Q อ้างถึง[เอกสารความต้องการของโครงการ](01-project-requirements.th.md)
 
+รูปแผนภาพทุกรูปในเอกสารนี้เป็นไฟล์ `.drawio.png` ซึ่งเปิดแก้ไขใน draw.io ได้
+
 ## 1. ความสัมพันธ์ของตาราง
 
-```mermaid
-erDiagram
-    users ||--o{ user_roles : has
-    users ||--o{ password_links : receives
-    users ||--o{ sessions : opens
-    users ||--o{ reports : submits
-    provinces ||--o{ reports : locates
-    events ||--o{ reports : groups
-    hazard_types ||--o{ events : classifies
-    events ||--|{ event_provinces : covers
-    provinces ||--o{ event_provinces : appears_in
-    events ||--o{ event_hazard_agents : involves
-    hazard_agents ||--o{ event_hazard_agents : appears_in
-    events ||--o{ risk_assessments : receives
-    events ||--o{ monitoring_notes : collects
-    events ||--o| investigation_outcomes : ends_with
-    reports ||--o{ attachments : holds
-    monitoring_notes ||--o{ attachments : holds
-    risk_assessments ||--o{ attachments : holds
-    investigation_outcomes ||--o{ attachments : holds
-    users ||--o{ activity_log : performs
-```
+แผนภาพนี้แสดงความสัมพันธ์ของตารางหลัก ปลายเส้นรูปวงกลมแสดงว่าไม่มีเลยก็ได้ ขีดเดียวแสดงว่ามีได้ 1 และปลายที่แตกเป็นสามแฉกแสดงว่ามีได้หลายรายการ
+
+![แผนภาพแสดงความสัมพันธ์ของตารางหลัก](diagrams/er-overview.drawio.png)
+
+ตาราง `login_throttles` ไม่มี foreign key จึงไม่อยู่ในแผนภาพนี้ คอลัมน์ที่เก็บผู้กระทำ เช่น `opened_by` และ `assessed_by` อ้างถึง `users` และแผนภาพละเส้นเหล่านี้ไว้เพื่อให้อ่านง่าย
 
 แผนภาพแสดงว่าเหตุการณ์มีรายงานได้ตั้งแต่ศูนย์ฉบับ เพราะ foreign key บังคับจำนวนขั้นต่ำไม่ได้ แอปจึงรักษากติกาอย่างน้อย 1 ฉบับตามหัวข้อ 5
 
@@ -45,6 +30,10 @@ erDiagram
 | `investigation_result` | `confirmed` คือยืนยันว่าเป็นโรคจากสิ่งแวดล้อม, `not_environmental` คือไม่ใช่โรคจากสิ่งแวดล้อม, `inconclusive` คือสรุปไม่ได้ และ `not_investigated` คือไม่ได้ลงสอบสวน |
 
 ## 3. ตารางบัญชี
+
+แผนภาพนี้แสดงคอลัมน์ของตารางบัญชี อักษร PK คือ primary key และ FK คือ foreign key
+
+![แผนภาพแสดงคอลัมน์ของตารางบัญชี](diagrams/er-accounts.drawio.png)
 
 ### `users`
 
@@ -97,6 +86,14 @@ erDiagram
 | `blocked_until` | timestamptz | ได้ | ระบบไม่รับการ login ก่อนเวลานี้ โดยค่าที่ใช้รอตัดสินตาม Q-06 |
 
 ## 4. ตารางข้อมูลเฝ้าระวัง
+
+แผนภาพแรกแสดงคอลัมน์ของรายงาน เหตุการณ์ และตารางที่ใช้อ้างอิง
+
+![แผนภาพแสดงคอลัมน์ของรายงาน เหตุการณ์ และตารางอ้างอิง](diagrams/er-surveillance.drawio.png)
+
+แผนภาพที่สองแสดงคอลัมน์ของผลประเมิน บันทึกการติดตาม ผลการสอบสวน ไฟล์แนบ และประวัติ ตารางเหล่านี้เชื่อมกับรายงานและเหตุการณ์ตามแผนภาพในหัวข้อ 1
+
+![แผนภาพแสดงคอลัมน์ของผลประเมิน บันทึก ผลการสอบสวน ไฟล์แนบ และประวัติ](diagrams/er-activity.drawio.png)
 
 ### `provinces`
 

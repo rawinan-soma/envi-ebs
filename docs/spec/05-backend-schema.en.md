@@ -4,30 +4,15 @@ This document describes the tables, relationships, and rules that the PostgreSQL
 
 The business rules come from the agreed items in the [software requirement specification](03-software-requirements-specification.en.md). Table names, column names, data types, and indexes are proposals that the development team can adjust. A and Q codes refer to the [project requirements document](01-project-requirements.en.md).
 
+Every diagram in this document is a `.drawio.png` file that draw.io can open and edit.
+
 ## 1. Table relationships
 
-```mermaid
-erDiagram
-    users ||--o{ user_roles : has
-    users ||--o{ password_links : receives
-    users ||--o{ sessions : opens
-    users ||--o{ reports : submits
-    provinces ||--o{ reports : locates
-    events ||--o{ reports : groups
-    hazard_types ||--o{ events : classifies
-    events ||--|{ event_provinces : covers
-    provinces ||--o{ event_provinces : appears_in
-    events ||--o{ event_hazard_agents : involves
-    hazard_agents ||--o{ event_hazard_agents : appears_in
-    events ||--o{ risk_assessments : receives
-    events ||--o{ monitoring_notes : collects
-    events ||--o| investigation_outcomes : ends_with
-    reports ||--o{ attachments : holds
-    monitoring_notes ||--o{ attachments : holds
-    risk_assessments ||--o{ attachments : holds
-    investigation_outcomes ||--o{ attachments : holds
-    users ||--o{ activity_log : performs
-```
+This diagram shows how the main tables relate. A circle at the end of a line means that zero is allowed, a bar means one, and a three-pronged end means many.
+
+![The diagram shows how the main tables relate](diagrams/er-overview.drawio.png)
+
+The `login_throttles` table has no foreign key, so this diagram leaves it out. Columns that store the person who acted, such as `opened_by` and `assessed_by`, refer to `users`, and the diagram omits those lines to stay readable.
 
 The diagram shows that an event can have zero reports, because a foreign key cannot enforce a minimum count. The app keeps the rule of at least one report, as section 5 describes.
 
@@ -45,6 +30,10 @@ The diagram shows that an event can have zero reports, because a foreign key can
 | `investigation_result` | `confirmed` is confirmed as an environmental disease, `not_environmental` is not an environmental disease, `inconclusive` is inconclusive, and `not_investigated` is not investigated. |
 
 ## 3. Account tables
+
+This diagram shows the columns of the account tables. PK marks a primary key, and FK marks a foreign key.
+
+![The diagram shows the columns of the account tables](diagrams/er-accounts.drawio.png)
 
 ### `users`
 
@@ -97,6 +86,14 @@ The diagram shows that an event can have zero reports, because a foreign key can
 | `blocked_until` | timestamptz | Yes | The system accepts no login before this time. The values to use are undecided under Q-06. |
 
 ## 4. Surveillance tables
+
+The first diagram shows the columns of reports, events, and reference tables.
+
+![The diagram shows the columns of reports, events, and reference tables](diagrams/er-surveillance.drawio.png)
+
+The second diagram shows the columns of assessments, monitoring notes, investigation outcomes, attachments, and history. These tables connect to reports and events as the diagram in section 1 shows.
+
+![The diagram shows the columns of assessments, notes, outcomes, attachments, and history](diagrams/er-activity.drawio.png)
 
 ### `provinces`
 
